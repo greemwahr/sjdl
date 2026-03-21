@@ -32,11 +32,12 @@ var (
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "sjdl <url>",
-	Short: "Download HLS videos from m3u8 URLs",
-	Long:  "sjdl downloads HLS (HTTP Live Streaming) videos from m3u8 manifest URLs and saves them as MP4 files.",
-	Args:  cobra.ExactArgs(1),
-	RunE:  run,
+	Use:     "sjdl <url>",
+	Short:   "Download HLS videos from m3u8 URLs",
+	Long:    "sjdl downloads HLS (HTTP Live Streaming) videos from m3u8 manifest URLs and saves them as MP4 files.",
+	Version: "0.1.0",
+	Args:    cobra.ExactArgs(1),
+	RunE:    run,
 }
 
 func init() {
