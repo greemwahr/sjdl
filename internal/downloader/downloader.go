@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/shadowsyntax/sjdl/internal/manifest"
+	"github.com/shadowsyntax/sjdl/internal/processor"
 	"github.com/shadowsyntax/sjdl/internal/progress"
 )
 
@@ -156,13 +157,13 @@ func tryDownload(client *http.Client, j job, segDir string, opts Options) (int64
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode < 200 || resp.StatusCode >= 400 {
+	if resp.StatusCode != http.StatusOK {
 		// Drain body to allow connection reuse
 		io.Copy(io.Discard, resp.Body)
 		return 0, fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
 
-	outPath := filepath.Join(segDir, SegmentFilename(j.index))
+	outPath := filepath.Join(segDir, processor.SegmentFilename(j.index))
 	f, err := os.Create(outPath)
 	if err != nil {
 		return 0, err
@@ -178,7 +179,7 @@ func tryDownload(client *http.Client, j job, segDir string, opts Options) (int64
 	return n, nil
 }
 
-// SegmentFilename returns the filename for a 0-based segment index.
+// SegmentFilename delegates to processor.SegmentFilename for backward compatibility.
 func SegmentFilename(index int) string {
-	return fmt.Sprintf("segment_%04d.ts", index+1)
+	return processor.SegmentFilename(index)
 }

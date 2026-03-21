@@ -200,7 +200,6 @@ func run(cmd *cobra.Command, args []string) error {
 		if err := merger.Remux(tsPath, outputPath, totalDuration, verbose); err != nil {
 			return fmt.Errorf("remuxing: %w", err)
 		}
-		fmt.Fprintf(os.Stderr, "    Fast copy: success\n")
 	}
 
 	// 14. Print summary
@@ -230,6 +229,8 @@ func parseHeaders(raw []string) map[string]string {
 			key := strings.TrimSpace(h[:idx])
 			val := strings.TrimSpace(h[idx+1:])
 			hdrs[key] = val
+		} else {
+			fmt.Fprintf(os.Stderr, "Warning: ignoring malformed header (missing ':'): %s\n", h)
 		}
 	}
 	return hdrs
@@ -257,7 +258,7 @@ func fetchURL(rawURL string, headers map[string]string) (string, error) {
 		return "", fmt.Errorf("HTTP %d for %s", resp.StatusCode, rawURL)
 	}
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 10*1024*1024))
 	if err != nil {
 		return "", err
 	}
